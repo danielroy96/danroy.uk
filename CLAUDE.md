@@ -60,16 +60,15 @@ existing `describe`/scenario style.
 
 ## Deploying — IMPORTANT
 
-- **Auto-deploy (opt-in):** merging to `main` triggers the `deploy` job in CI,
-  which publishes `dist/` to the `danroy-uk` Pages project via
-  `cloudflare/wrangler-action`. It's gated off by default. To enable it, add two
-  repo **secrets** — `CLOUDFLARE_API_TOKEN` (a token with **Cloudflare Pages:
-  Edit**) and `CLOUDFLARE_ACCOUNT_ID` — and set the repo **variable**
-  `DEPLOY_ENABLED=true`. Until then the job is skipped (not failed).
-- **Manual deploy** (no secrets needed, uses your local `wrangler login`):
+- **Auto-deploy:** Cloudflare Pages' native **Git integration** builds and
+  deploys on every push to `main` (same model as xdownload's Workers Builds):
+  Cloudflare runs `npm run build` and publishes `dist/` (output dir is also
+  declared in `wrangler.jsonc`). The GitHub Actions workflow does *not* deploy —
+  it's validation-only.
+- **Manual deploy** (fallback, uses your local `wrangler login`):
   ```sh
   npm run build
-  npx wrangler pages deploy dist --project-name=danroy-uk --branch=main
+  npx wrangler pages deploy      # project name + output dir come from wrangler.jsonc
   ```
 - Editing files changes nothing on the live site until a deploy runs.
 - Verify live health: `curl -I https://danroy.uk/` → `HTTP/2 200`.
