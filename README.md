@@ -37,16 +37,14 @@ check to pass before a PR can merge.
 The site is a static build deployed to **Cloudflare Pages** (project `danroy-uk`).
 Project name and output dir live in [`wrangler.jsonc`](./wrangler.jsonc).
 
-- **Auto-deploy (opt-in):** merging to `main` runs the CI `deploy` job
-  (Cloudflare Wrangler Action). Enable it by adding two repo secrets —
-  `CLOUDFLARE_API_TOKEN` (with *Cloudflare Pages: Edit*) and
-  `CLOUDFLARE_ACCOUNT_ID` — and setting the repo variable `DEPLOY_ENABLED=true`.
-  Until then it's skipped.
-- **Manual deploy** (uses your local `wrangler login`):
+- **Auto-deploy:** Cloudflare Pages' native **Git integration** builds and
+  deploys on every push to `main` (Cloudflare runs `npm run build` and publishes
+  `dist/`). The GitHub Actions workflow is validation-only — it does not deploy.
+- **Manual deploy** (fallback, uses your local `wrangler login`):
 
   ```sh
   npm run build
-  npx wrangler pages deploy dist --project-name=danroy-uk --branch=main
+  npx wrangler pages deploy      # project name + output dir come from wrangler.jsonc
   ```
 
 ## Structure

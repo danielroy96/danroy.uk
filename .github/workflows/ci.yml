@@ -2,9 +2,12 @@ name: CI
 
 # Runs on every push and pull request to `main`. Branch protection on `main`
 # uses the "Build & Test" job below as a required status check, so a PR can't be
-# merged until the build type-checks, compiles, and the suite passes. On a push
-# to `main` (i.e. after merge) the "Deploy" job publishes to Cloudflare Pages.
-# See CLAUDE.md for what's under test.
+# merged until the build type-checks, compiles, and the suite passes.
+#
+# Deployment is handled by Cloudflare Pages' native Git integration (the same
+# model the sister xdownload repo uses via Workers Builds): Cloudflare watches
+# `main`, runs `npm run build`, and publishes `dist/` on every merge. This
+# workflow is therefore validation-only — see CLAUDE.md for what's under test.
 on:
   push:
     branches: [main]
@@ -71,39 +74,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST repos/${{ github.repository }}/check-runs --input reports/check.json
-
-  deploy:
-    name: Deploy
-    # Only after a merge/push to main, once the build + tests pass, and only when
-    # deploys are explicitly enabled. Set the repo variable DEPLOY_ENABLED=true
-    # (and add the two secrets below) to turn on auto-deploy; until then this job
-    # is skipped cleanly rather than failing on missing credentials.
-    needs: test
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Set up Node
-        uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build
-        run: npm run build
-
-      # Publishes ./dist to the Cloudflare Pages project (project name + output
-      # dir come from wrangler.jsonc). Requires two repo secrets:
-      #   CLOUDFLARE_API_TOKEN  — a token with the "Cloudflare Pages: Edit" permission
-      #   CLOUDFLARE_ACCOUNT_ID — the account that owns the danroy-uk Pages project
-      - name: Deploy to Cloudflare Pages
-        uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist --project-name=danroy-uk --branch=main
