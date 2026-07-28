@@ -46,6 +46,11 @@ describe('Homepage', () => {
   test('exposes the contact email', () => {
     expect(html).toContain('hello@danroy.uk');
   });
+
+  test('mentions coaching/mentoring and the Mental Health First Aider qualification', () => {
+    expect(html).toMatch(/coach|mentor/i);
+    expect(html).toContain('Mental Health First Aider');
+  });
 });
 
 describe('SEO & sharing', () => {
