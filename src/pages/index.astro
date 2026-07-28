@@ -1,0 +1,161 @@
+---
+import { Image } from 'astro:assets';
+import Layout from '../layouts/Layout.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import me from '../assets/me.jpg';
+
+const email = 'hello@danroy.uk';
+
+const links = [
+  { href: 'https://github.com/danielroy96', label: 'GitHub', icon: 'github' as const },
+  { href: 'https://www.linkedin.com/in/danroy56/', label: 'LinkedIn', icon: 'linkedin' as const },
+  { href: `mailto:${email}`, label: 'Email', icon: 'email' as const },
+];
+---
+
+<Layout>
+  <main id="main" class="container">
+    <section class="hero" aria-labelledby="name">
+      <div class="hero__photo">
+        <Image
+          src={me}
+          alt="Dan Roy"
+          width={320}
+          height={320}
+          widths={[160, 240, 320]}
+          sizes="(max-width: 640px) 160px, 200px"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </div>
+
+      <div class="hero__intro">
+        <p class="eyebrow">Software developer · London</p>
+        <h1 id="name">Hi, I'm Dan&nbsp;Roy.</h1>
+        <p class="lead">
+          I build web applications at <a href="https://www.fivium.co.uk/">Fivium</a>,
+          where I work across the stack to ship products for the public and private
+          sector.
+        </p>
+        <SocialLinks links={links} />
+      </div>
+    </section>
+
+    <section class="prose" aria-labelledby="about">
+      <h2 id="about">About</h2>
+      <p>
+        I'm a software developer based in London. My day-to-day spans back-end
+        services in <strong>Java</strong> and <strong>Spring&nbsp;Boot</strong>,
+        front-ends in modern JavaScript, and the databases and infrastructure that
+        hold it all together. I care about clean, maintainable code and helping the
+        people around me level up.
+      </p>
+      <p>
+        I graduated from the <strong>University of Surrey</strong> in 2018 with a
+        2:1 BSc in Computer Science, including a year-long industrial placement as
+        a developer at what is now the
+        <a href="https://www.nstauthority.co.uk/">North Sea Transition Authority</a>.
+      </p>
+    </section>
+
+    <section class="prose contact" aria-labelledby="contact">
+      <h2 id="contact">Get in touch</h2>
+      <p>
+        I occasionally take on freelance work and I'm always happy to chat. Drop me
+        a line at <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+    </section>
+
+    <footer class="footer">
+      <p>© {new Date().getFullYear()} Dan Roy</p>
+    </footer>
+  </main>
+</Layout>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.25rem, 5vw, 3.5rem);
+    padding-block: clamp(2.5rem, 8vh, 5rem);
+  }
+
+  /* Hero -------------------------------------------------------------------- */
+  .hero {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 3rem);
+  }
+
+  .hero__photo :global(img) {
+    width: clamp(120px, 26vw, 200px);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 24px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow), var(--glow);
+  }
+
+  .eyebrow {
+    font-size: var(--step--1);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    margin-bottom: 0.75rem;
+    background: linear-gradient(120deg, var(--text), color-mix(in oklab, var(--accent) 60%, var(--text)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .lead {
+    font-size: var(--step-1);
+    color: var(--text-muted);
+    max-width: 46ch;
+    margin-bottom: 1.5rem;
+  }
+
+  /* Prose sections ---------------------------------------------------------- */
+  .prose {
+    max-width: 62ch;
+  }
+
+  .prose h2 {
+    font-size: var(--step-2);
+    margin-bottom: 0.85rem;
+  }
+
+  .prose p + p {
+    margin-top: 1rem;
+  }
+
+  .prose strong {
+    color: var(--text);
+    font-weight: 650;
+  }
+
+  /* Footer ------------------------------------------------------------------ */
+  .footer {
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: var(--step--1);
+  }
+
+  @media (max-width: 560px) {
+    .hero {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      text-align: left;
+    }
+  }
+</style>

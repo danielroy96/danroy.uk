@@ -1,0 +1,62 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="Big Chillies" description="Big chillies.">
+  <main class="stage" aria-label="Big Chillies">
+    <h1 class="chilli-text">Big Chillies</h1>
+    <img class="chilli-image" src="/chillies.jpg" alt="A pile of big chillies" />
+  </main>
+</Layout>
+
+<style>
+  .stage {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: #000;
+  }
+
+  .chilli-image {
+    position: absolute;
+    width: 100%;
+    max-width: none;
+    inset: 0;
+    margin: auto;
+    object-fit: contain;
+    animation: zoom 1s infinite ease-in-out;
+  }
+
+  .chilli-text {
+    position: relative;
+    z-index: 100;
+    color: #fff;
+    font-family: Arial, sans-serif;
+    font-size: clamp(3rem, 18vw, 14rem);
+    text-align: center;
+    text-shadow: 0 0 24px rgba(0, 0, 0, 0.6);
+    animation: zoom-backwards 1s infinite ease-in-out;
+  }
+
+  @keyframes zoom {
+    0%,
+    100% {
+      transform: scale(0.5) rotate(0deg);
+    }
+    50% {
+      transform: scale(1) rotate(0.1deg);
+    }
+  }
+
+  @keyframes zoom-backwards {
+    0%,
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+    50% {
+      transform: scale(0.25) rotate(-0.1deg);
+    }
+  }
+</style>
