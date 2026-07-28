@@ -1,0 +1,109 @@
+name: CI
+
+# Runs on every push and pull request to `main`. Branch protection on `main`
+# uses the "Build & Test" job below as a required status check, so a PR can't be
+# merged until the build type-checks, compiles, and the suite passes. On a push
+# to `main` (i.e. after merge) the "Deploy" job publishes to Cloudflare Pages.
+# See CLAUDE.md for what's under test.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Cancel superseded runs for the same ref so a fresh push doesn't queue behind
+# a stale one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# checks:write lets the report step publish the per-feature test report as a
+# Check run on the commit/PR; the defaults stay read-only.
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  test:
+    name: Build & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Type-check the Astro components, then produce the static build that the
+      # tests assert against.
+      - name: Type-check
+        run: npm run check
+
+      - name: Build
+        run: npm run build
+
+      # Jest writes reports/junit.xml (see jest.config.cjs). `npm test` exits
+      # non-zero on failure so the job still goes red — but the two steps below
+      # run with `if: ${{ !cancelled() }}` so the report is published either way.
+      - name: Run tests
+        run: npm test
+
+      # Render reports/junit.xml onto the Actions run summary and write
+      # reports/report.md + reports/check.json for the publish step below.
+      - name: Build test report
+        if: ${{ !cancelled() }}
+        env:
+          # SHA the check attaches to: the PR head on pull_request, else the push SHA.
+          REPORT_HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/junit-to-summary.cjs
+
+      # Publish that report as the "Jest Test Report" check on the commit/PR, so
+      # the check page shows the full per-feature table. Posts via gh rather than
+      # a Node action to avoid a Node-runtime deprecation warning.
+      - name: Publish test report (Checks)
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST repos/${{ github.repository }}/check-runs --input reports/check.json
+
+  deploy:
+    name: Deploy
+    # Only after a merge/push to main, once the build + tests pass, and only when
+    # deploys are explicitly enabled. Set the repo variable DEPLOY_ENABLED=true
+    # (and add the two secrets below) to turn on auto-deploy; until then this job
+    # is skipped cleanly rather than failing on missing credentials.
+    needs: test
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # Publishes ./dist to the Cloudflare Pages project (project name + output
+      # dir come from wrangler.jsonc). Requires two repo secrets:
+      #   CLOUDFLARE_API_TOKEN  — a token with the "Cloudflare Pages: Edit" permission
+      #   CLOUDFLARE_ACCOUNT_ID — the account that owns the danroy-uk Pages project
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=danroy-uk --branch=main

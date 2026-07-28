@@ -68,6 +68,16 @@ const links = [
 
     <footer class="footer">
       <p>© {new Date().getFullYear()} Dan Roy</p>
+      <p class="footer__also">
+        Also by me:
+        <a href="https://xdownload.info" rel="noopener" target="_blank" class="project-link">
+          <svg viewBox="0 0 24 24" aria-hidden="true" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12m0 0-4-4m4 4 4-4" />
+            <path d="M5 21h14" />
+          </svg>
+          xDownload
+        </a>
+      </p>
     </footer>
   </main>
 </Layout>
@@ -144,11 +154,38 @@ const links = [
 
   /* Footer ------------------------------------------------------------------ */
   .footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
     margin-top: 1rem;
     padding-top: 1.5rem;
     border-top: 1px solid var(--border);
     color: var(--text-muted);
     font-size: var(--step--1);
+  }
+
+  .footer__also {
+    color: var(--text-muted);
+  }
+
+  .project-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.18s ease;
+  }
+
+  .project-link:hover {
+    color: var(--accent);
+  }
+
+  .project-link svg {
+    opacity: 0.85;
   }
 
   @media (max-width: 560px) {

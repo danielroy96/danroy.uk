@@ -3,6 +3,11 @@ dist/
 # generated types
 .astro/
 
+# test / CI reports
+reports/
+coverage/
+test-results/
+
 # dependencies
 node_modules/
 
